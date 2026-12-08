@@ -1,0 +1,246 @@
+%!TEX program = xelatex
+% 完整编译: xelatex -> biber/bibtex -> xelatex -> xelatex
+\documentclass[lang=cn,11pt,a4paper]{elegantpaper}
+
+\title{光电倍增管读出性能研究与模拟}
+\author{刘一麟}
+\institute{北京大学物理学院}
+% \version{0.10}
+\date{\zhtoday}
+
+
+% 本文档命令
+\usepackage{array}
+\newcommand{\ccr}[1]{\makecell{{\color{#1}\rule{1cm}{1cm}}}}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+
+\keywords{光电倍增管，增益曲线，渡越时间}
+\end{abstract}
+
+
+\section{引言}
+在质子-质子对撞中对重夸克偶素产生的研究为探究描述夸克和胶子之间强相互作用的量子色动力学（QCD）提供了重要信息。重夸克偶素的产生分为两个阶段进行。第一个阶段是质子-质子对撞后在短距离内产生一个夸克-反夸克$Q\bar{Q}$，这一步可以使用微扰QCD计算。第二步是$Q\bar{Q}$强子化形成夸克偶素态，这是一个长程的非微扰过程，必须通过实验数据进行约束。经过数十年的理论和实验努力，我们对强子碰撞中重夸克偶素产生的理解已显著提高。然而，其潜在的产生机制仍未完全明了。
+
+在色单态模型（CSM）中~\cite{Carlson:1976cd,Donnachie:1976ue,Ellis:1976fj,Fritzsch:1977ay,Gluck:1977zm,Chang:1979nn,Baier:1981uk}，假设中间态的$Q\bar{Q}$为具有与物理夸克偶素态相同量子数$J^{PC}$的色单态构型产生。在领头阶（LO）中，色单态模型严重低估了高横动量下$J/\psi$和$\psi(2S)$的产生截面，差异超过一个数量级~\cite{Abe:1997jz}。包含次领头阶（NLO）修正将改变高横动量区域的行为~\cite{Campbell:2007ws,Lansberg:2011hi}，并显著减少与实验数据的差异，尽管整体一致性仍不理想。
+
+在非相对论QCD（NRQCD）框架内~\cite{Bodwin:1994jh,Cho:1995vh,Cho:1995ce}，允许具有不同颜色、自旋与角动量量子数的中间态$Q\bar{Q}$演化成观测到的夸克偶素态。相应的跃迁概率被编码在长程矩阵元（LDMEs）中，这些是非微扰量，必须通过拟合实验数据来提取。通过CDF测量数据确定的LDMEs，NRQCD成功地描述了CDF观测到的与$p_{\mathrm{T}}$相关的$J/\psi$产生截面~\cite{Cacciari:1995yt,Braaten:1994vv}。同一组矩阵元也再现了LHC测量的夸克偶素产生截面的大小与$p_{\mathrm{T}}$依赖性~\cite{Ma:2010jj,Gong:2008ft,Butenschoen:2010rq}，支持了LDMEs的普遍性。然而，尽管NRQCD在描述强子夸克偶素产生截面方面取得了成功，但它预测了高$p_{\mathrm{T}}$下可观的横向极化~\cite{Beneke:1995yb,Chao:2012iv,Gong:2012ug,Butenschoen:2012px}，这并未被实验测量所证实~\cite{Abulencia:2007us,Abazov:2008aa,Abelev:2011md,Chatrchyan:2013cla,Chatrchyan:2012woa,Aaij:2013nlm,Aaij:2014qea}。
+
+具体对于粲夸克偶素，来自底强子衰变有一个额外的实验上重要的贡献。来自底强子的粲素产生机制与直接产生的夸克偶素不同。在这种情况下，粲夸克偶素产额由底强子的产生及其后续衰变决定。这种非直接产生的预言可以通过FONLL~\cite{Cacciari:1998it}获得，这是一种计算重味夸克产生截面的理论工具。FONLL能够很好地描述来自底强子衰变的$J/\psi$与$\psi(2S)$的积分截面和$p_{\mathrm{T}}$依赖性，并且截面已与理论计算结果进行了比较。
+
+目前，LHCb实验已经在质心系能量为$2.76~\mathrm{TeV}$~\cite{LHCb-PAPER-2012-039}、$5~\mathrm{TeV}$~\cite{LHCb:2021pyk}、$7~\mathrm{TeV}$~\cite{LHCb-PAPER-2011-003}、$8~\mathrm{TeV}$~\cite{LHCb-PAPER-2013-016}和$13~\mathrm{TeV}$~\cite{LHCb:2015foc, LHCb:2023xie}的质子-质子对撞中测量了$J/\psi$的微分产生截面，并在质心系能量为$7~\mathrm{TeV}$~\cite{LHCb:2012geo}和$13~\mathrm{TeV}$~\cite{LHCb:2019eaj, LHCb:2023xie}的条件下测量了$\psi(2S)$的微分产生截面。 本分析关于$\psi(2S)$与$J/\psi$相对产生截面的测量也能对新探测器的未知物理属性，尤其是高堆积状态对探测器输出造成的影响，给出关键物理信息，有助于我们更好地了解Run 3新探测器的物理特性。
+
+鉴于理论预测与实验测量仍存在差异，精确的实验测量对于进一步约束和完善产生机制至关重要。本文详细介绍了一次对$J/\psi$和$\psi(2S)$介子在$\sqrt{s}=13.6~\mathrm{TeV}$的质子-质子对撞中截面比的测量，使用了LHCb实验于2024年采集的数据集，对应的积分亮度为$1.12\pm0.06~\mathrm{fb^{-1}}$。在质子-质子对撞中，$J/\psi$和$\psi(2S)$介子可以通过三种主要方式产生：直接来自硬部分子相互作用；通过更高粲素态的级联衰变，或通过底强子的衰变。前两种贡献起源于质子-质子对撞的初级顶点，统称为瞬发$J/\psi$和$\psi(2S)$。相比之下，在底强子衰变中产生的$J/\psi$和$\psi(2S)$介子来自偏移的次级顶点，因此被归类为来自底强子衰变的$J/\psi$与$\psi(2S)$。本分析利用$J/\psi\to\mu^+\mu^-$与$\psi(2S)\to\mu^+\mu^-$的衰变道，测量包括瞬发$J/\psi$、$\psi(2S)$和来自底强子衰变的$J/\psi$、$\psi(2S)$的关于粲夸克偶素横动量$p_{\mathrm{T}}$和快度$y$的双微分产生截面比。
+
+\section{LHCb探测器与数据集}
+在本分析中，数据集于2024年由LHCb Run 3探测器采集，积分亮度为$1.12~\mathrm{fb^{-1}}$，质心系能量为$13.6~\mathrm{TeV}$。利用衰变$J/\psi\to\mu^+\mu^-$与$\psi(2S)\to\mu^+\mu^-$来重建$J/\psi$和$\psi(2S)$介子。
+
+LHCb Run 3探测器~\cite{LHCb-DP-2022-002}是一个单臂前向谱仪，覆盖赝快度范围$2<\eta<5$，专用于研究包含$b$或$c$夸克的粒子。该探测器在2022年Run 3数据采集开始前完成安装，是探测器系统的重大升级。新配置旨在延续Run 1-2探测器~\cite{LHCb-DP-2022-002,LHCb-DP-2008-001}的性能，同时允许其在约5倍的亮度下运行。
+
+探测器的高精度径迹系统由以下部分组成：环绕质子-质子相互作用区的硅像素顶点探测器~\cite{LHCb-TDR-013}；位于偏转能力约为$4~\mathrm{T~m}$的偶极磁铁上游的大面积硅微条探测器~\cite{LHCb-TDR-015}；以及磁铁下游的三个闪烁光纤探测器~\cite{LHCb-TDR-015}。利用两个环形切伦科夫探测器及其光子探测系统~\cite{LHCb-TDR-014}的信息来区分不同类型的带电强子。光子、电子和强子由电磁量能器与强子量能器系统识别。缪子由铁层和多丝正比室层交替构成的系统~\cite{LHCb-DP-2012-002}识别。所有探测器以LHC对撞频率独处数据，并在软件触发~\cite{LHCb-TDR-016, LHCb-TDR-017, LHCb-TDR-018, LHCb-TDR-021}中进行后续处理，这是升级后探测器的一个核心特性，能够实时重建和事例筛选。触发系统分两级实现：基于GPU的触发级专注于带电粒子重建，将数据量减少约20倍；随后是基于CPU的触发级，执行离线质量的重建和物理特征的筛选。两级之间设有一个大型磁盘缓冲区，用于在进行实时修正和校准时保存数据。触发后的数据进一步经过称为Sprucing的集中离线处理步骤~\cite{Sprucing}。随后，高度自动化的LHCb分析生产流程以极低的延迟为整个LHCb~\cite{Sprucing, FunTuple}提供物理分析所需的数据。
+
+$J/\psi\to\mu^{+}\mu^-$和$\psi(2S)\to\mu^+\mu^-$的数据样本首先通过HLT1和HLT2触发线进行筛选，包括轨迹与顶点重建质量参数的筛选、缪子的粒子鉴别信息筛选、轨迹动量与横动量的筛选，以及介子不变质量的筛选（$|m-M_{\rm PDG}|<150~\mathrm{MeV/c^2}$）。随后，本分析又对$J/\psi$与$\psi(2S)$进行了离线筛选，以减少组合本底。每个事例被要求至少存在一个重建的初级顶点（PV）；并在PV大于1的条件时，选择碰撞参数（IP）最小的PV作为与粲夸克偶素关联的PV（最佳PV），以获取衰变的时间信息。末态径迹被要求是缪子，并根据LHCb的粒子鉴别系统提供的信息，对径迹在缪子假设上优于$\pi$介子的对数似然值的差进行筛选。缪子的动量被要求在$6~\mathrm{GeV/c}$到$500~\mathrm{GeV/c}$之间，横动量$p_{\mathrm{T}}$要求大于$1200~\mathrm{MeV/c}$。$J/\psi$和$\psi(2S)$候选者的缪子径迹必须具有良好的径迹和顶点重建质量。最后，为了区分瞬发信号和来自底强子衰变的信号，定义赝衰变时间为
+\begin{equation}
+    t_z=\frac{(z_{\mu\mu}-z_{\mathrm{PV}})\times M_{\mu\mu}}{p_{z}}
+\end{equation}
+其中$z_{\mu\mu}-z_{\mathrm{PV}}$正是$J/\psi$或$\psi(2S)$衰变位置与最佳PV之间沿束流轴的距离。本分析采取了$|t_z|<10~\mathrm{ps}$的筛选，这个值不超过$b$强子有效寿命的7倍，并且本分析要求由径迹和顶点重建确定的$t_z$的不确定度不应超过$0.3~\mathrm{ps}$。
+
+为了计算效率，本分析为$J/\psi$和$\psi(2S)$分别生成了统计量约为四百万事例数的未经筛选的符合LHCb几何接受度的蒙特卡洛模拟样本。同时分别生成了统计量约为一千万的经过HLT2触发线筛选后的$J/\psi$和$\psi(2S)$的符合LHCb几何接受度的模拟样本，专门用于展示在\ref{}中的PV误关联成分的$t_z$谱研究。除了以上模拟样本外，还生成了具有$4\pi$几何接受度的产生子级模拟样本，用于几何接受度效率的计算。
+
+\section{产生截面比的计算}
+$\psi(2S)$与$J/\psi$的二维微分产生截面比$R_{\psi(2S)/J/\psi}(p_{\mathrm{T}},y)$由$\psi(2S)$的二维微分绝对产生截面除以$J/\psi$的二维微分绝对产生截面得到，如下所示：
+\begin{equation}
+    R_{\psi(2S)/J/\psi}(p_{\mathrm{T}},y)=\frac{\mathrm{d}^2\sigma(\psi(2S))}{\mathrm{d}y\mathrm{d}p_{\mathrm{T}}}\bigg{/}\frac{\mathrm{d}^2\sigma(J/\psi)}{\mathrm{d}y\mathrm{d}p_{\mathrm{T}}}
+\end{equation}
+$J/\psi$与$\psi(2S)$的绝对产生截面由下式计算
+\begin{align}
+    \frac{\mathrm{d}^2\sigma(J/\psi)}{\mathrm{d}y\mathrm{d}p_{\mathrm{T}}}&=\frac{N(J/\psi\to\mu^+\mu^-)}{\mathcal{L}\times\varepsilon_{\mathrm{tot}}(J/\psi)\times\mathcal{B}(J/\psi\to\mu^+\mu^-)\times\Delta p_{\mathrm{T}}\times\Delta y\times f_{\mathrm{prescale}}}\\
+    \frac{\mathrm{d}^2\sigma(\psi(2S))}{\mathrm{d}y\mathrm{d}p_{\mathrm{T}}}&=\frac{N(\psi(2S)\to\mu^+\mu^-)}{\mathcal{L}\times\varepsilon_{\mathrm{tot}}(\psi(2S))\times\mathcal{B}(\psi(2S)\to\mu^+\mu^-)\times\Delta p_{\mathrm{T}}\times\Delta y}
+\end{align}
+其中$N(J/\psi\to\mu^+\mu^-)$和$N(\psi(2S)\to\mu^+\mu^-)$分别是$J/\psi$和$\psi(2S)$（瞬发或来自$b$强子衰变）的信号产额；$\mathcal{L}$为所用数据集的积分亮度；$f_{\mathrm{prescale}}=0.15$为$J/\psi$的预筛选系数（使得$J/\psi$与$\psi(2S)$的信号产额大体保持一致）；$\varepsilon_{\mathrm{tot}}(J/\psi)$和$\varepsilon_{\mathrm{tot}}(\psi(2S))$分别为在各个$(p_{\mathrm{T}},y)$动力学区间计算得到的总效率；$\Delta p_{\mathrm{T}}=1~\mathrm{GeV/c}$和$\Delta y=0.5$为动力学区间的宽度；$\mathcal{B}(J/\psi\to\mu^+\mu^-)=(5.961\pm0.003)\%$由PDG~\cite{ParticleDataGroup:2024cfk}给出，而由于PDG给出的$\mathcal{B}(\psi(2S)\to\mu^+\mu^-)$的相对误差很大，本分析通过$\mathcal{B}(\psi(2S)\to e^+ e^-)=(7.94\pm 0.22)\times 10^{-3}$~\cite{ParticleDataGroup:2024cfk}经过相空间修正因子$k$给出，其计算公式为
+\begin{equation}
+k=\frac{(m_{\psi(2S)}^2+2m_{\mu}^{2})\cdot\sqrt{m_{\psi(2S)}^2 -4m_{\mu}^2}}{(m_{\psi(2S)}^2+2m_{e}^{2})\cdot\sqrt{m_{\psi(2S)}^2 -4m_{e}^2}}=0.9939.
+\end{equation}
+
+\section{信号提取}
+\label{信号提取}
+通过每个$(p_{\mathrm{T}},y)$动力学区间内独立地对双缪子不变质量分布与$t_z$分布进行扩展的二维最大似然拟合，以确定包含瞬发与来自$b$强子衰变的$J/\psi$及$\psi(2S)$信号产额。组合本底的分布采用指数函数模型。信号用两个具有相同均值$\mu$和不同宽度（$\sigma_{1}$和$\sigma_2$）的水晶球函数~\cite{Skwarnicki:1986xj}之和来描述，水晶球函数的定义为：
+\begin{equation}
+f(M_{\mu\mu}) = \begin{cases} \exp(- \frac{(M_{\mu\mu} - \mu)^2}{2
+    \sigma^2}) & \mbox{若~}\frac{M_{\mu\mu} - \mu}{\sigma} >
+  - \left|\alpha\right|   \\    A \cdot (B - \frac{M_{\mu\mu} - \mu}{\sigma})^{-n}  &
+  \mbox{若~}\frac{M_{\mu\mu} - \mu}{\sigma} \leqslant - \left|\alpha\right| \end{cases}
+\end{equation}
+其中
+\begin{align}
+A = & \left(\frac{n}{\left| \alpha \right|}\right)^n \cdot \exp\left(- \frac {\left| \alpha \right|^2}{2}\right) \\
+B = & \frac{n}{\left| \alpha \right|}  - \left| \alpha \right|.
+\end{align}
+为了更好地描述由于辐射能量损失引起的左侧质量峰的尾部，本分析利用产生子级别的蒙特卡洛样本确定幂律尾部函数。通过对蒙特卡洛样本中的不变质量分布卷积不同宽度的高斯函数，并分别进行质量拟合，得到$\alpha$与宽度$\sigma$的多项式函数关系，并在真实数据集的质量拟合中固定。
+
+而对于$t_z$的拟合模型，需要仔细考虑PV误关联成分的影响，即PV位置重建计算错误或粲夸克偶素与PV关联错误的成分。PV误关联成分仍然是信号，但其$t_z$分布于PV正确关联成分的$t_z$分布完全不同。因此在本分析中，$t_z$模型包含三个主要成分，即PV正确关联成分、本底成分与PV误关联成分。其中，PV正确关联成分对于瞬发成分的$J/\psi$和$\psi(2S)$被描述为$\delta (t_z)$与分辨率函数的卷积，而来自$b$强子衰变的$J/\psi$和$\psi(2S)$则被描述为指数函数与分辨率函数的卷积，其中分辨率函数定义为两个高斯函数之和。对于本底的模型，本分析使用一个经验公式，该公式参数化为一个$\delta$函数与四个指数函数之和。本底模型的拟合初始值通过拟合质量分布的边带部分的数据确定。最后对于PV误关联的$t_z$模型，本分析利用HLT2筛选后的$J/\psi$与$\psi(2S)$的蒙特卡洛样本，通过PV错误关联的研究确定其$t_z$模型。
+
+在蒙特卡洛模拟样本中，可以找到与$J/\psi$和$\psi(2S)$关联的真实PV的位置。因此，如果真实PV与最佳PV在$z$轴投影的坐标之差接近于0，则这个PV的关联可以归类为PV正确关联。相反，如果该距离显著偏离0，则表明PV关联错误。因此，考虑到碰撞参数（IP）与$z$坐标距离之间的强关联性，如果一个PV偶然地分布在真实PV和介子衰变位置之间，则该PV就会错误地与介子关联，导致了PV误关联。为了区分正确和错误的PV关联，定义$\Delta t_z$为：
+\begin{equation}
+    \Delta t_z = \frac{(z_{\mathrm{best~PV}}-z_{\mathrm{true~PV}})\times M_{\mu\mu}}{p_z}
+\end{equation}
+可以通过对$\Delta t_z$谱进行拟合，使用三个均值为0的高斯函数之和描述PV正确关联成分，并使用分段指数函数描述PV错误关联成分。本分析设置从$-3\sigma$到$+3\sigma$的截断窗口来分离PV错误关联成分与PV正确关联成分，其中$\sigma$是三个高斯函数中宽度的最大值。位于窗口内的事例被视为PV正确关联成分，而位于窗口外的事例被视为PV误关联成分。PV误关联成分的$t_z$模型与PV误关联成分的比例可以由直接排除PV正确关联成分的蒙特卡洛模拟样本中获得。
+
+本分析为了减小PV误关联成分的潜在系统不确定性，还应用了基于机器学习方法改进PV关联算法，以抑制PV误关联成分的比例。由于观察到一部分来自$b$强子衰变的模拟样本中$\Delta t_z$与$b$强子的赝本征衰变时间$t_{\mathrm{B~flight~distance,z}}$之间存在很强的关联性（几乎相等），其中$t_{\mathrm{B~flight~distance,z}}$定义为：
+\begin{equation}
+    t_{\mathrm{B~flight~distance,z}}=\frac{(z_{\mu\mu}-z_{\mathrm{true~PV}})\times M_{\mu\mu}}{p_z}
+\end{equation}
+对于这部分模拟数据，发现最佳PV的径迹数量明显少于正确PV对应的径迹数量。因此在本分析中，可以使用PV重建中使用的径迹数的信息以及IP的对数值信息，开发一种基于Fisher方法的自定义PV关联算法。本分析将HLT2筛选后的$J/\psi$与$\psi(2S)$的蒙特卡洛样本的三分之一作为训练样本，将每次事例中距离真实PV最近的PV作为“信号”，其余的PV都作为“背景”，其余三分之二的样本作为测试样本并进行如上文所述的PV误关联成分的$t_z$分布于PV误关联成分比例的计算。在应用Fisher模型后，利用$B\to J/\psi X$的衰变道可以检查该机器学习方法在数据与蒙特卡洛样本之间的PV误关联比例与$t_z$分布上的差异，观察到PV误关联的比例的绝对差异约为0.5\%，且$t_z$分布未观测到显著差异。该差异导致的影响被考虑在系统误差的计算中。
+
+来自二维拟合的$J/\psi$总信号产额约为1700万，$\psi(2S)$约为340万。图\ref{fig:FitResult_Jpsi}显示了$J/\psi$在某个$(p_{\mathrm{T}},y)$区间的不变质量与$t_z$投影拟合结果的示例。图\ref{fig:FitResult_Psi2s}显示了$\psi(2S)$在同一动力学区间的示例。
+% \begin{figure}[htbp]
+% \centering
+% \begin{minipage}[t]{0.45\textwidth}
+% \centering
+% \includegraphics[width=1.0\textwidth]{figs/mass_c_32_Jpsi.pdf}
+% \end{minipage}
+% \begin{minipage}[t]{0.45\textwidth}
+% \centering
+% \includegraphics[width=1.0\textwidth]{figs/c_32_2DFit_Jpsi.pdf}
+% \end{minipage}
+% \caption{$J/\psi$介子在$4<p_{\mathrm{T}}<5~\mathrm{GeV/c}$, $3<y<3.5$的动力学区间中(左)不变质量与(右)赝衰变时间拟合结果。}
+% \label{fig:FitResult_Jpsi}
+% \end{figure}
+
+\begin{figure}[htbp]
+\centering
+\begin{minipage}[t]{0.45\textwidth}
+\centering
+\includegraphics[width=1.0\textwidth]{figs/mass_c_32_Psi2s.pdf}
+\end{minipage}
+\begin{minipage}[t]{0.45\textwidth}
+\centering
+\includegraphics[width=1.0\textwidth]{figs/c_32_2DFit_Psi2s.pdf}
+\end{minipage}
+\caption{$\psi(2S)$介子在$4<p_{\mathrm{T}}<5~\mathrm{GeV/c}$, $3<y<3.5$的动力学区间中(左)不变质量与(右)赝衰变时间拟合结果。}
+\label{fig:FitResult_Psi2s}
+\end{figure}
+
+\section{效率计算}
+本分析的总效率$\varepsilon_{\mathrm{tot}}$在每个$(p_{\mathrm{T}},y)$动力学区间内独立确定，可以分解为集合接受度效率、重建与筛选效率、缪子鉴别效率以及出发效率的乘积。这些效率由蒙特卡洛样本且经过真值匹配后确定。对于$J/\psi$的真值匹配，丢失的信号仅约0.51\%，对于$\psi(2S)$的样本约为0.28\%，与统计误差和系统误差相比可以忽略不计。同时，在蒙特卡洛模拟样本中能够根据真值信息确认瞬发成分和来自$b$强子衰变的成分，因此在效率组分的计算中，本分析对瞬发成分和来自$b$强子衰变成分的效率分别计算。
+
+在确定效率时应用了若干数据驱动的修正与蒙特卡洛参数修正。应用了$p_{\mathrm{T}}-y$的二维重加权和复杂度（本分析使用nFTClusters这个物理参数）的一维重加权以最小化真实数据与蒙特卡洛模拟在运动学与探测器探测方面的差异。此外，在重建与筛选效率中使用了来自LHCb循迹组提供的循迹效率修正表，在计算缪子鉴别效率中使用了来自PIDCalib2的缪子鉴别效率表，并在触发效率计算中使用了数据驱动方法计算得到了TISTOS效率修正表。这些修正导致的不确定性包含在后续系统误差的计算中。
+
+\section{系统误差的确定}
+本分析考虑了以下系统不确定性来源。
+
+信号质量形状的系统不确定性通过比较默认拟合模型与替代信号和本底模型获得的信号产额来确定。在本分析中，使用Hypatia函数作为替代信号模型，该模型通过考虑逐事件质量分辨率，对质量谱提供了更准确和灵活的描述；使用二阶Chebyshev多项式作为替代本底模型。信号模型和本底模型带来的不确定性在各个$(p_{\mathrm{T}},y)$动力学区间内计算，每个动力学区间使用100个伪实验计算默认模型与替代模型的产额差异并做高斯拟合得到差异的中心值用于计算系统误差，并认为$J/\psi$与$\psi(2S)$的系统误差是相互独立的。
+
+对于$t_z$拟合的系统误差，本分析考虑了诸多贡献。通过在分辨率函数中添加第三个宽高斯函数，计算了探测器时间分辨率建模不完善带来的不确定性。通过从不变质量的S-weight权重（而非边带）获取本底参数作为$t_z$拟合的初始值，研究了本底描述所带来的不确定性。通过对第\ref{信号提取}章中介绍的错误PV关联比例进行0.5\%的修正，确定了由错误PV关联提取引起的不确定性。通过将提取自蒙特卡洛模拟样本的PV误关联成分的$t_z$分布的直方图的分箱数减半，计算了分箱方案带来的不确定性。所有这些系统误差均在各个$(p_{\mathrm{T}},y)$动力学区间内确定。
+
+效率确定的不确定性也被考虑在内，包括：$p_{\mathrm{T}}-y$重加权、事件多重数重加权、径迹效率表、缪子鉴别效率表、TISTOS修正表的分箱方案，以及相应校准样本的有限统计量引起的系统误差。此外，本分析使用另一个复杂度变量nVPClusters替代nFTClusters，来计算多重数加权的另一项不确定性贡献。最后，触发效率的一个不确定性来源来自于在用于HLT1效率估计的样本中如何处理HLT2和离线筛选的粒子鉴别参量截断。在效率计算中，使用了缪子鉴别参数的筛选而非PIDCalib2的粒子鉴别效率权重，因为缪子鉴别参数的筛选与HLT1触发选择相关联，而PIDCalib2的粒子鉴别效率权重与触发没有显著相关性。因此，为了与数据样本的处理方式保持一致，在确定触发效率时，应对蒙特卡洛样本应用缪子鉴别参数的截断而非效率权重。然而，由于数据和蒙特卡洛之间缪子鉴别参数响应的不一致性，基于模拟的缪子鉴别信息使用缪子鉴别参数的截断会引入系统不确定性，本分析也对这一不确定性进行了研究。所有系统不确定性均在各个$(p_{\mathrm{T}},y)$动力学区间内确定。
+
+$J/\psi\to\mu^+\mu^-$和$\psi(2S)\to\mu^+\mu^-$衰变的探测效率还依赖于介子的极化，这是由于探测器接受度不均匀造成的。在本分析中，默认的效率修正假设了非极化产生。为了评估极化的系统不确定性，根据角分布$\mathrm{d} N/\mathrm{d} \cos\theta\propto 1+\lambda_{\theta}\cos^{2}\theta$对事例进行重加权，其中$\theta$是正缪子的螺旋角，在螺旋坐标系中定义为：在介子静止系中$\mu^+$的动量与实验室系中介子动量之间的夹角。根据 LHCb、ALICE 和 CMS 先前的测量结果，在本分析的运动学区域内极化很小\cite{LHCb:2013izl,Abelev:2011md,Chatrchyan:2013cla}，因此在各个$(p_{\mathrm{T}},y)$动力学区间内，取$\lambda_\theta=\pm0.1$重新计算效率。效率相对于非极化情况下的相对变化被作为系统不确定性，并认为$J/\psi$与$\psi(2S)$的系统误差是相互独立的。
+
+最后，本分析中还计算了其他系统误差。来自PDG~\cite{ParticleDataGroup:2024cfk}的$\mathcal{B}(J/\psi\to\mu^+\mu^-)=(5.961\pm0.003)\%$的0.6\%不确定性传播到截面测量中，来自$\mathcal{B}(\psi(2S)\to\mu^+\mu^-)=(7.94\pm0.22)\times 10^{-3}$的2.8\%也需传播到截面测量中。分支比总计贡献了2.9\%的不确定性。此外，本分析还考虑了用于效率计算的蒙特卡洛样本的有限统计量引入的不确定性。
+
+\section{测量结果}
+瞬发成分和来自$b$强子衰变的$\psi(2S)$与$J/\psi$产生截面比$R_{\psi(2S)/J/\psi}(p_{\mathrm{T}},y)$测量结果如图\ref{fig:Resultratio}所示，该比值表现出对$p_{\mathrm{T}}$的强依赖性与对$y$的弱依赖性。为了进一步说明运动学依赖性，图\ref{fig:Resultratio_dpt}展示了$\psi(2S)$与$J/\psi$的关于$p_{\mathrm{T}}$的一维微分产生截面之比；图\ref{fig:Resultratio_dy}展示了$\psi(2S)$与$J/\psi$的关于$y$的一维微分产生截面之比。图中的误差棒表示总误差，包括统计误差与系统误差。
+\begin{figure}[htbp]
+\begin{minipage}[t]{0.45\textwidth}
+\centering
+\includegraphics[width=1.0\textwidth]{figs/prompt_Psi2S_Jpsi_ratio.pdf}
+\end{minipage}
+\centering
+\begin{minipage}[t]{0.45\textwidth}
+\centering
+\includegraphics[width=1.0\textwidth]{figs/fromb_Psi2S_Jpsi_ratio.pdf}
+\end{minipage}
+\caption{$\psi(2S)$与$J/\psi$二维微分产生截面比$R_{\psi(2S)/J/\psi}(p_{\mathrm{T}},y)$。（左）瞬发成分，（右）$b$强子衰变成分。总误差包含统计误差与系统误差。}
+\label{fig:Resultratio}
+\end{figure}
+
+
+在LHCb的$0<p_{\mathrm{T}}<14~\mathrm{GeV/c}$，$2<y<4.5$的动力学区间内，对各个$(p_{\mathrm{T}},y)$动力学区间内求和得到的瞬发成分与来自$b$强子衰变成分的$\psi(2S)$与$J/\psi$积分截面之比$R_{\psi(2S)/J/\psi}$为：
+\begin{align}
+    R_{\psi(2S)/J/\psi}(\textrm{瞬发})&=0.133\pm0.001(\mathrm{stat.})\pm0.005(\mathrm{syst.})\\
+    R_{\psi(2S)/J/\psi}(\textrm{$b$强子衰变})&=0.240\pm0.002(\mathrm{stat.})\pm0.010(\mathrm{syst.})
+\end{align}
+其中第一项误差为统计误差，第二项误差为系统误差。
+\begin{figure}[htbp]
+\centering
+\begin{minipage}[t]{0.6\textwidth}
+\centering
+\includegraphics[width=1.0\textwidth]{figs/ratio_prompt_fromb_combined_pt.pdf}
+\end{minipage}
+\caption{$\psi(2S)$与$J/\psi$的关于$p_{\mathrm{T}}$的一维微分产生截面之比。总误差由统计误差与系统误差平方求和再开方得到。} 
+\label{fig:Resultratio_dpt}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\begin{minipage}[t]{0.6\textwidth}
+\centering
+\includegraphics[width=1.0\textwidth]{figs/ratio_prompt_fromb_combined_y.pdf}
+\end{minipage}
+\caption{$\psi(2S)$与$J/\psi$的关于$y$的一维微分产生截面之比。总误差由统计误差与系统误差平方求和再开方得到。} 
+\label{fig:Resultratio_dy}
+\end{figure}
+\subsection{与理论模型计算结果的比较}
+本分析将测量结果与以下理论模型的结果进行比较：
+\begin{itemize}
+    \item NRQCD\cite{Feng:2018ukp}：针对瞬发成分的$J/\psi$和$\psi(2S)$的双微分产生截面作为$p_{\mathrm{T}}$和$y$的函数进行比较。在NRQCD计算中，只考虑与LDMEs相关的不确定性，因为这是绝对产生截面预测中的主导不确定性。以动力学区间$3<y<3.5$为例，测量结果与NRQCD计算结果的比较如图\ref{fig:Ratio_theory}所示。
+    \item FONLL\cite{Cacciari:1998it}：针对来自$b$强子衰变的$J/\psi$和$\psi(2S)$的双微分产生截面作为$p_{\mathrm{T}}$和$y$的函数进行比较。FONLL计算结果的不确定性包括$b$夸克质量、重整化-因子化尺度、PDF以及$b\to\psi X$衰变分支比等效应引起的不确定性。以以动力学区间$3<y<3.5$为例，测量结果与FONLL计算结果的比较如图\ref{fig:Ratio_theory}所示。
+\end{itemize}
+
+总体来看，$J/\psi$和$\psi(2S)$的产生截面之比的测量结果中心值相比NRQCD的计算结果偏高，比FONLL的计算结果相比偏低，但整体符合良好。
+\begin{figure}[htbp]
+\begin{minipage}[t]{0.45\textwidth}
+\centering
+\includegraphics[width=1.0\textwidth]{figs/Psi2S_Jpsi_ratio_Y3.0-3.5.png}
+\end{minipage}
+\centering
+\begin{minipage}[t]{0.45\textwidth}
+\centering
+\includegraphics[width=1.0\textwidth]{figs/ratio_Y3.0-3.5.png}
+\end{minipage}
+\caption{$\psi(2S)$与$J/\psi$的关于$p_{\mathrm{T}}$的一维微分产生截面比，在$3<y<3.5$范围内对$y$积分：（左）与 NRQCD 比较（瞬发成分），（右）与 FONLL 比较（来自$b$强子衰变成分）。总误差由统计误差与系统误差平方求和再开方得到。}
+\label{fig:Ratio_theory}
+\end{figure}
+
+\subsection{与Run2结果的比较}
+本分析还将测量结果与质心系能量为$13~\mathrm{TeV}$的Run 2数据~\cite{LHCb:2015foc}进行比较，如图\ref{fig:Ratio_Run3_Run2}所示。发现在每个动力学区间，Run 3结果与Run 2结果之比的比值都接近于1。这个现象符合预期，因为$\psi(2S)$和$J/\psi$的相对产生截面在两个质心系能量差别不大的情况下不会发生显著变化。虽然$\sqrt{s}$的增大影响总的绝对产生截面，但是在相对产生截面中基本抵消。
+\begin{figure}[htbp]
+\begin{minipage}[t]{0.45\textwidth}
+\centering
+\includegraphics[width=1.0\textwidth]{figs/Psi2S_Jpsi_ratio_prompt.pdf}
+\end{minipage}
+\centering
+\begin{minipage}[t]{0.45\textwidth}
+\centering
+\includegraphics[width=1.0\textwidth]{figs/Psi2S_Jpsi_ratio_fromb.pdf}
+\end{minipage}
+\caption{Run 3与Run 2的$\psi(2S)$与$J/\psi$二维微分产生截面比$R_{\psi(2S)/J/\psi}(p_{\mathrm{T}},y)$的测量结果之比。}
+\label{fig:Ratio_Run3_Run2}
+\end{figure}
+
+\section{结论}
+本分析测量了LHCb探测器质心系能量为$\sqrt{s}=13.6~\mathrm{TeV}$的质子-质子对撞条件下在$0<p_{\mathrm{T}}<14~\mathrm{GeV/c}$动力学区间中$\psi(2S)$与$J/\psi$的关于$p_{\mathrm{T}}$与$y$的二维微分产生截面之比进行了测量。数据样本由LHCb Run 3探测器于2024年采集，总积分亮度为$1.12\pm0.06~\mathrm{fb^{-1}}$。本分析区分了瞬发成分与来自$b$强子衰变的成分，并仔细考虑了PV误关联成分对信号提取的影响，并与NRQCD和FONLL给出的理论计算结果相比较，结果基本一致。最后本分析将测量结果与Run 2，质心系能量为$\sqrt{s}=13~\mathrm{TeV}$的测量结果进行比较，结果也符合预期。本分析关于$\psi(2S)$与$J/\psi$相对产生截面的测量也对新探测器的未知物理属性，尤其是高堆积状态对探测器输出造成的影响，给出关键物理信息，有助于我们更好地了解Run 3新探测器的物理特性。
+
+\section{致谢}
+本分析大部分由应昊良在王梦臻学长和杨振伟教授的指导下独立进行。其中质量拟合中幂律尾部函数的确定由沈志宏学长完成，自定义PV关联算法的$B\to J/\psi X$检验主要由张纪烨同学完成，NRQCD的理论模型计算由理论组完成。其余部分，包括蒙特卡洛样本与数据样本的生成与筛选，PV误关联成分的研究，自定义PV关联算法的搭建，拟合策略的迭代，效率计算与系统误差计算，最终结果的计算与比较以及代码框架的搭建与优化等等，主要由应昊良完成。目前本分析正在工作组内部审核中。
+
+此本科生科研项目的顺利完成，离不开众多师长与师兄的指导与帮助。首先，衷心感谢我的导师杨振伟教授。杨老师在课题方向、研究思路与学术视野上给予了我极大的支持与信任，其严谨的治学态度和深厚的专业素养使我受益良多。
+
+特别感谢王梦臻学长在科研过程中对我所提出的一切问题均予以耐心、细致的解答，始终给予我极大的启发与支持。感谢董宸志学长、许泽华学长与沈志宏学长在代码实现、算法调试与数据处理方面所提供的重要帮助，为本文的数值模拟与实验验证奠定了坚实基础。
+
+此外，感谢实验组全体师兄师姐以及LHCb国际合作组各位专家在平日学术讨论中给予的灵感与鼓励，彼此之间的协作与分享使我不断进步。最后，谨向所有关心、支持我完成此本科生科研项目的老师、朋友与家人表达最诚挚的谢意。
+
+% \nocite{*}
+\clearpage
+\printbibliography[heading=bibintoc, title=\ebibname]
+
+\appendix
+%\appendixpage
+\addappheadtotoc
+
+\end{document}
